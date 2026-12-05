@@ -71,7 +71,11 @@
     <file name="026.phpt" role="test" />
     <file name="027.phpt" role="test" />
     <file name="028.phpt" role="test" />
+    <file name="029.phpt" role="test" />
+    <file name="030.phpt" role="test" />
+    <file name="031.phpt" role="test" />
     <file name="checkdump.inc" role="test" />
+    <file name="pqckeys.inc" role="test" />
     <file name="testkeys.inc" role="test" />
    </dir>
   </dir>
