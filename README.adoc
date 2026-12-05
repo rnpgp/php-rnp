@@ -15,6 +15,49 @@ values.
 
 PHP 8.2 or newer is supported (tested up to PHP 8.5).
 
+== Post-quantum cryptography
+
+librnp 0.19.0 supports the post-quantum composite algorithms of
+https://datatracker.ietf.org/doc/draft-ietf-openpgp-pqc/[draft-ietf-openpgp-pqc].
+`ML-KEM-768+X25519`, `ML-KEM-1024+X448`, `ML-KEM-768+ECDH-P384`,
+`ML-KEM-1024+ECDH-P521`, `ML-KEM-768+ECDH-BP384` and `ML-KEM-1024+ECDH-BP512`
+are used for encryption, `ML-DSA-65+ED25519`, `ML-DSA-87+ED448`,
+`ML-DSA-65+ECDSA-P384`, `ML-DSA-87+ECDSA-P521`, `ML-DSA-65+ECDSA-BP384`,
+`ML-DSA-87+ECDSA-BP512`, `SLH-DSA-SHAKE-128f`, `SLH-DSA-SHAKE-128s` and
+`SLH-DSA-SHAKE-256s` for signatures. `rnp_supported_features("public key algorithm")`
+returns the algorithms that the loaded library supports.
+
+This needs a librnp build with `-DENABLE_PQC=On` and
+`-DENABLE_CRYPTO_REFRESH=On` on a backend that provides them: Botan 3.10 or
+newer, or OpenSSL 3.5 or newer. On Botan, 3.14.1 is the recommended version.
+The `v6` option of `rnp_op_generate_key()` and the `pkesk_v6`, `skesk_v6` and
+`prefer_pqc` options of `rnp_op_encrypt()` need such a build as well. The
+extension finds the functions behind them when it is configured, and throws
+an `Error` when the library does not provide them.
+
+The names and the algorithm code points of the composites changed since
+librnp 0.18.1, so post-quantum keys that were made with librnp 0.18.x cannot
+be read and have to be generated again.
+
+[source,php]
+----
+$ffi = rnp_ffi_create('GPG', 'GPG');
+
+// Generate a version 6 key, as the composites other than ML-KEM-768+X25519
+// are defined for version 6 keys only. Without "v6" the key is a version 4 key.
+$fp = rnp_op_generate_key($ffi, 'alice@example.com', 'ML-DSA-65+ED25519',
+                          'ML-KEM-768+X25519', array('v6' => true));
+
+$data = 'data';
+
+$signature = rnp_op_sign_detached($ffi, $data, array($fp));
+rnp_op_verify_detached($ffi, $data, $signature);
+
+// a version 6 PKESK packet, which produces a version 2 SEIPD packet
+$encrypted = rnp_op_encrypt($ffi, $data, array($fp), array('pkesk_v6' => true));
+echo rnp_decrypt($ffi, $encrypted); // data
+----
+
 == Documentation
 
 Documentation for this extension is available in https://www.php.net/manual/en/book.rnp.php[PHP Manual].
