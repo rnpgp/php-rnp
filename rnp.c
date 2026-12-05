@@ -397,6 +397,14 @@ PHP_FUNCTION(rnp_dump_packets_to_json)
 	}
 }
 
+/* Report an option that the librnp the extension was built with does not support. */
+static void
+php_rnp_unsupported_option(const char *option, const char *needs)
+{
+	zend_throw_error(NULL, "%s(): option \"%s\" needs a librnp build with %s",
+	                 get_active_function_name(), option, needs);
+}
+
 PHP_FUNCTION(rnp_op_generate_key)
 {
 	zval *zffi;
@@ -483,6 +491,20 @@ PHP_FUNCTION(rnp_op_generate_key)
 			if ((ret = rnp_op_generate_set_expiration(op, Z_LVAL_P(data)))) {
 				goto done;
 			}
+		}
+		/* Version 6 keys (RFC 9580) instead of the default version 4. A subkey
+		 * inherits the version of its primary key. */
+		if ((data = zend_hash_str_find(Z_ARRVAL_P(options), "v6", sizeof("v6") - 1)) != NULL &&
+			Z_TYPE_P(data) == IS_TRUE) {
+#ifdef HAVE_RNP_OP_GENERATE_SET_V6_KEY
+			if ((ret = rnp_op_generate_set_v6_key(op))) {
+				goto done;
+			}
+#else
+			php_rnp_unsupported_option("v6", "the crypto refresh");
+			ret = RNP_ERROR_NOT_SUPPORTED;
+			goto done;
+#endif
 		}
 	}
 
@@ -1396,6 +1418,51 @@ PHP_FUNCTION(rnp_op_encrypt)
 			if ((ret = rnp_op_encrypt_set_flags(encrypt, Z_LVAL_P(opt)))) {
 				goto done;
 			}
+		}
+
+		/* Version 6 Public-Key Encrypted Session Key packets, which produce a
+		 * version 2 SEIPD packet where the recipients allow it (RFC 9580). */
+		if ((opt = zend_hash_str_find(Z_ARRVAL_P(options), "pkesk_v6", sizeof("pkesk_v6") - 1)) != NULL &&
+			Z_TYPE_P(opt) == IS_TRUE) {
+#ifdef HAVE_RNP_OP_ENCRYPT_ENABLE_PKESK_V6
+			if ((ret = rnp_op_encrypt_enable_pkesk_v6(encrypt))) {
+				goto done;
+			}
+#else
+			php_rnp_unsupported_option("pkesk_v6", "the crypto refresh");
+			ret = RNP_ERROR_NOT_SUPPORTED;
+			goto done;
+#endif
+		}
+
+		/* Version 6 Symmetric-Key Encrypted Session Key packets, which produce a
+		 * version 2 SEIPD packet where an AEAD algorithm is chosen (RFC 9580). */
+		if ((opt = zend_hash_str_find(Z_ARRVAL_P(options), "skesk_v6", sizeof("skesk_v6") - 1)) != NULL &&
+			Z_TYPE_P(opt) == IS_TRUE) {
+#ifdef HAVE_RNP_OP_ENCRYPT_ENABLE_SKESK_V6
+			if ((ret = rnp_op_encrypt_enable_skesk_v6(encrypt))) {
+				goto done;
+			}
+#else
+			php_rnp_unsupported_option("skesk_v6", "the crypto refresh");
+			ret = RNP_ERROR_NOT_SUPPORTED;
+			goto done;
+#endif
+		}
+
+		/* Prefer post-quantum encryption subkeys over classical ones. This must
+		 * precede the addition of the recipients, which selects the subkeys. */
+		if ((opt = zend_hash_str_find(Z_ARRVAL_P(options), "prefer_pqc", sizeof("prefer_pqc") - 1)) != NULL &&
+			Z_TYPE_P(opt) == IS_TRUE) {
+#ifdef HAVE_RNP_OP_ENCRYPT_PREFER_PQC_ENC_SUBKEY
+			if ((ret = rnp_op_encrypt_prefer_pqc_enc_subkey(encrypt))) {
+				goto done;
+			}
+#else
+			php_rnp_unsupported_option("prefer_pqc", "post-quantum cryptography");
+			ret = RNP_ERROR_NOT_SUPPORTED;
+			goto done;
+#endif
 		}
 
 		if ((opt = zend_hash_str_find(Z_ARRVAL_P(options), "file_name", sizeof("file_name") - 1)) != NULL &&
