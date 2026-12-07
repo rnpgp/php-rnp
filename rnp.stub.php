@@ -42,9 +42,19 @@ function rnp_op_sign_cleartext(RnpFFI $ffi, string $data, array $keys_fp, array 
 
 function rnp_op_sign_detached(RnpFFI $ffi, string $data, array  $keys_fp, array $options = []): string|false {}
 
-function rnp_op_verify(RnpFFI $ffi, string $data, int $flags = 0): array|false {}
+function rnp_op_verify(RnpFFI $ffi, string $data, int $flags = 0, int $output_limit = 0): array|false {}
 
-function rnp_op_verify_detached(RnpFFI $ffi, string $data, string $signature, int $flags = 0): array|false {}
+function rnp_op_verify_detached(RnpFFI $ffi, string $data, string $signature, int $flags = 0, int $output_limit = 0): array|false {}
+
+function rnp_backup_archive_create(RnpFFI $ffi, array $keys_fp, string $signing_key_fp, string $encryption_key_fp, array $options = []): string|false {}
+
+function rnp_backup_archive_load(RnpFFI $ffi, string $input, string $decryption_key_fp, string $signing_key_public_fp): bool {}
+
+function rnp_entropy_encode_human_readable(RnpFFI $ffi, array $options = []): array|false {}
+
+function rnp_entropy_decode_human_readable(string $structured_form, array $options = []): string|false {}
+
+function rnp_entropy_encoding_validate(string $structured_form, array $options = []): bool {}
 
 function rnp_op_encrypt(RnpFFI $ffi, string $message, array $recipient_keys_fp, array $options = []): string|false {}
 

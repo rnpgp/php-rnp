@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 3ae74cd2f7397710873a3d845cb33580a16562cd */
+ * Stub hash: 37aa78e5726693723019e44fbe6ae01d70f4a3c7 */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_rnp_backend_string, 0, 0, IS_STRING, 0)
 ZEND_END_ARG_INFO()
@@ -89,6 +89,7 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_MASK_EX(arginfo_rnp_op_verify, 0, 2, MAY_BE_ARRA
 	ZEND_ARG_OBJ_INFO(0, ffi, RnpFFI, 0)
 	ZEND_ARG_TYPE_INFO(0, data, IS_STRING, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, flags, IS_LONG, 0, "0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, output_limit, IS_LONG, 0, "0")
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_MASK_EX(arginfo_rnp_op_verify_detached, 0, 3, MAY_BE_ARRAY|MAY_BE_FALSE)
@@ -96,6 +97,37 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_MASK_EX(arginfo_rnp_op_verify_detached, 0, 3, MA
 	ZEND_ARG_TYPE_INFO(0, data, IS_STRING, 0)
 	ZEND_ARG_TYPE_INFO(0, signature, IS_STRING, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, flags, IS_LONG, 0, "0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, output_limit, IS_LONG, 0, "0")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_MASK_EX(arginfo_rnp_backup_archive_create, 0, 4, MAY_BE_STRING|MAY_BE_FALSE)
+	ZEND_ARG_OBJ_INFO(0, ffi, RnpFFI, 0)
+	ZEND_ARG_TYPE_INFO(0, keys_fp, IS_ARRAY, 0)
+	ZEND_ARG_TYPE_INFO(0, signing_key_fp, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO(0, encryption_key_fp, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, options, IS_ARRAY, 0, "[]")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_rnp_backup_archive_load, 0, 4, _IS_BOOL, 0)
+	ZEND_ARG_OBJ_INFO(0, ffi, RnpFFI, 0)
+	ZEND_ARG_TYPE_INFO(0, input, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO(0, decryption_key_fp, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO(0, signing_key_public_fp, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_MASK_EX(arginfo_rnp_entropy_encode_human_readable, 0, 1, MAY_BE_ARRAY|MAY_BE_FALSE)
+	ZEND_ARG_OBJ_INFO(0, ffi, RnpFFI, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, options, IS_ARRAY, 0, "[]")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_MASK_EX(arginfo_rnp_entropy_decode_human_readable, 0, 1, MAY_BE_STRING|MAY_BE_FALSE)
+	ZEND_ARG_TYPE_INFO(0, structured_form, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, options, IS_ARRAY, 0, "[]")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_rnp_entropy_encoding_validate, 0, 1, _IS_BOOL, 0)
+	ZEND_ARG_TYPE_INFO(0, structured_form, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, options, IS_ARRAY, 0, "[]")
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_MASK_EX(arginfo_rnp_op_encrypt, 0, 3, MAY_BE_STRING|MAY_BE_FALSE)
@@ -324,6 +356,11 @@ ZEND_FUNCTION(rnp_op_sign_cleartext);
 ZEND_FUNCTION(rnp_op_sign_detached);
 ZEND_FUNCTION(rnp_op_verify);
 ZEND_FUNCTION(rnp_op_verify_detached);
+ZEND_FUNCTION(rnp_backup_archive_create);
+ZEND_FUNCTION(rnp_backup_archive_load);
+ZEND_FUNCTION(rnp_entropy_encode_human_readable);
+ZEND_FUNCTION(rnp_entropy_decode_human_readable);
+ZEND_FUNCTION(rnp_entropy_encoding_validate);
 ZEND_FUNCTION(rnp_op_encrypt);
 ZEND_FUNCTION(rnp_decrypt);
 ZEND_FUNCTION(rnp_locate_key);
@@ -383,6 +420,11 @@ static const zend_function_entry ext_functions[] = {
 	ZEND_FE(rnp_op_sign_detached, arginfo_rnp_op_sign_detached)
 	ZEND_FE(rnp_op_verify, arginfo_rnp_op_verify)
 	ZEND_FE(rnp_op_verify_detached, arginfo_rnp_op_verify_detached)
+	ZEND_FE(rnp_backup_archive_create, arginfo_rnp_backup_archive_create)
+	ZEND_FE(rnp_backup_archive_load, arginfo_rnp_backup_archive_load)
+	ZEND_FE(rnp_entropy_encode_human_readable, arginfo_rnp_entropy_encode_human_readable)
+	ZEND_FE(rnp_entropy_decode_human_readable, arginfo_rnp_entropy_decode_human_readable)
+	ZEND_FE(rnp_entropy_encoding_validate, arginfo_rnp_entropy_encoding_validate)
 	ZEND_FE(rnp_op_encrypt, arginfo_rnp_op_encrypt)
 	ZEND_FE(rnp_decrypt, arginfo_rnp_decrypt)
 	ZEND_FE(rnp_locate_key, arginfo_rnp_locate_key)
