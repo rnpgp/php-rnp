@@ -18,12 +18,18 @@ PHP 8.2 or newer is supported (tested up to PHP 8.5).
 == Post-quantum cryptography
 
 librnp 0.19.0 supports the post-quantum composite algorithms of
-https://datatracker.ietf.org/doc/draft-ietf-openpgp-pqc/[draft-ietf-openpgp-pqc].
-`ML-KEM-768+X25519`, `ML-KEM-1024+X448`, `ML-KEM-768+ECDH-P384`,
-`ML-KEM-1024+ECDH-P521`, `ML-KEM-768+ECDH-BP384` and `ML-KEM-1024+ECDH-BP512`
-are used for encryption, `ML-DSA-65+ED25519`, `ML-DSA-87+ED448`,
-`ML-DSA-65+ECDSA-P384`, `ML-DSA-87+ECDSA-P521`, `ML-DSA-65+ECDSA-BP384`,
-`ML-DSA-87+ECDSA-BP512`, `SLH-DSA-SHAKE-128f`, `SLH-DSA-SHAKE-128s` and
+https://datatracker.ietf.org/doc/rfc9980/[RFC 9980] and of the
+https://datatracker.ietf.org/doc/draft-ietf-openpgp-nist-bp-comp/[Internet-Draft draft-ietf-openpgp-nist-bp-comp].
+RFC 9980 assigns the public key algorithm code points 30 to 36 only:
+`ML-KEM-768+X25519`, `ML-KEM-1024+X448`, `ML-DSA-65+ED25519`,
+`ML-DSA-87+ED448` and the three SLH-DSA algorithms. The code points 37 to 44
+belong to the Internet-Draft and are not part of RFC 9980:
+`ML-KEM-768+ECDH-P384`, `ML-KEM-1024+ECDH-P521`, `ML-KEM-768+ECDH-BP384`,
+`ML-KEM-1024+ECDH-BP512`, `ML-DSA-65+ECDSA-P384`, `ML-DSA-87+ECDSA-P521`,
+`ML-DSA-65+ECDSA-BP384` and `ML-DSA-87+ECDSA-BP512`.
+`ML-KEM-768+X25519`, `ML-KEM-1024+X448` and the ML-KEM ECDH combinations are
+used for encryption, `ML-DSA-65+ED25519`, `ML-DSA-87+ED448`, the ML-DSA ECDSA
+combinations, `SLH-DSA-SHAKE-128f`, `SLH-DSA-SHAKE-128s` and
 `SLH-DSA-SHAKE-256s` for signatures. `rnp_supported_features("public key algorithm")`
 returns the algorithms that the loaded library supports.
 
@@ -35,9 +41,10 @@ The `v6` option of `rnp_op_generate_key()` and the `pkesk_v6`, `skesk_v6` and
 extension finds the functions behind them when it is configured, and throws
 an `Error` when the library does not provide them.
 
-The names and the algorithm code points of the composites changed since
-librnp 0.18.1, so post-quantum keys that were made with librnp 0.18.x cannot
-be read and have to be generated again.
+librnp 0.18.x wrote the composite algorithms with the provisional code points
+105 to 119, which librnp 0.19.0 does not read: such keys are skipped with a
+message and have to be generated again. Version 6 signatures over documents
+made by librnp 0.18.x also fail verification in librnp 0.19.0.
 
 [source,php]
 ----
@@ -57,6 +64,24 @@ rnp_op_verify_detached($ffi, $data, $signature);
 $encrypted = rnp_op_encrypt($ffi, $data, array($fp), array('pkesk_v6' => true));
 echo rnp_decrypt($ffi, $encrypted); // data
 ----
+
+== Other librnp 0.19.0 additions
+
+* The AEAD algorithm `GCM` (code point 3) is accepted by the `aead` option of
+  `rnp_op_encrypt()`.
+* `rnp_backup_archive_create()` writes a signed and encrypted archive of
+  secret keys, and `rnp_backup_archive_load()` restores one into a keyring.
+* `rnp_entropy_encode_human_readable()`, `rnp_entropy_decode_human_readable()`
+  and `rnp_entropy_encoding_validate()` implement the human-readable entropy
+  encoding of librnp 0.19.0, which is suitable for passphrases that a human
+  can transcribe.
+* `rnp_op_verify()` and `rnp_op_verify_detached()` take an `output_limit`
+  parameter that bounds the decompressed data of the verification, protecting
+  against decompression bombs. The default is 16 GiB, `0` disables the limit.
+
+These functions and parameters need librnp 0.19.0; `configure` finds them, and
+the extension throws an `Error` when the loaded library does not provide them.
+
 
 == Documentation
 
