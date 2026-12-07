@@ -26,6 +26,10 @@ if ($generated === false) {
 require_once "pqckeys.inc";
 
 // Public key algorithm code points of librnp 0.19.0 (PGP_PKA_* in repgp_def.h).
+// RFC 9980 assigns the values 30 to 36 only; the values 37 to 44 belong to
+// the Internet-Draft draft-ietf-openpgp-nist-bp-comp, which is not part of
+// RFC 9980. librnp 0.18.1 used other names and the provisional values 105
+// to 119.
 $code_points = array(
     'ED25519' => 27,
     'ML-DSA-65+ED25519' => 30,
@@ -86,7 +90,8 @@ function report(string $label): void
 
 function packets(string $data): array
 {
-	$packets = json_decode(rnp_dump_packets_to_json($data, 0), true);
+	$dump = rnp_dump_packets_to_json($data, 0);
+	$packets = is_array($dump) ? $dump : json_decode((string) $dump, true);
 	if (!is_array($packets)) {
 		throw new Exception("packet dump failed");
 	}

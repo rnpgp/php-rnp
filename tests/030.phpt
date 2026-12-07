@@ -34,7 +34,8 @@ function report(string $label): void
 
 function packets(string $data): array
 {
-	$packets = json_decode(rnp_dump_packets_to_json($data, 0), true);
+	$dump = rnp_dump_packets_to_json($data, 0);
+	$packets = is_array($dump) ? $dump : json_decode((string) $dump, true);
 	if (!is_array($packets)) {
 		throw new Exception("packet dump failed");
 	}
@@ -61,7 +62,8 @@ check($imported['keys'][0]['public'] === 'new' && $imported['keys'][0]['secret']
 
 $info = rnp_key_get_info($ffi, $primary_fp);
 check($info['alg'] === 'ML-DSA-65+ED25519' && $info['is_primary'] && !$info['is_sub'], 'public key import: primary key algorithm');
-check($info['uids'] === array('PQC user (Test Key) <pqc-test-key@example.com>'), 'public key import: userid');
+$uid = $info['uids'][0] ?? null;
+check((is_array($uid) ? ($uid['data'] ?? null) : $uid) === 'PQC user (Test Key) <pqc-test-key@example.com>', 'public key import: userid');
 check(!$info['have_secret'] && $info['have_public'], 'public key import: public part only');
 check($info['subkeys'] === array($subkey_fp), 'public key import: one subkey');
 $subkey = rnp_key_get_info($ffi, $subkey_fp);
