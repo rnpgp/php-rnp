@@ -8,8 +8,6 @@ $algs = json_decode(rnp_supported_features('public key algorithm'), true);
 if (!in_array('ML-DSA-65+ED25519', $algs) || !in_array('ML-KEM-768+X25519', $algs)) {
     die("skip needs librnp with post-quantum cryptography\n");
 }
---XFAIL--
-librnp omits the armor trailer together with the CRC24 footer and cannot read back the armored version 6 key it wrote (rnp commit 610ec098). Remove this section once librnp writes the trailer.
 --FILE--
 <?php
 require_once "pqckeys.inc";
