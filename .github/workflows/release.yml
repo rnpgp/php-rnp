@@ -20,8 +20,8 @@ jobs:
       with:
         repository: rnpgp/rnp
         path: rnp
-        # build/test against the latest librnp release (the configured minimum)
-        ref: v0.18.1
+        # build/test against the librnp release this package targets
+        ref: v0.19.0-rc.1
         submodules: true
 
     - name: Configure rnp
