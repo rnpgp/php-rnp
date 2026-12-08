@@ -57,7 +57,22 @@ static inline php_rnp_key_signature_t *rnp_key_signature_t_from_obj(zend_object 
 
 PHP_RNP_API extern zend_class_entry *rnp_key_signature_t_ce;
 
-# define PHP_RNP_VERSION "0.3.0"
+/* zend_register_internal_class_with_flags() is only available since PHP 8.4;
+ * the generated rnp_arginfo.h uses it. Backfill it for older PHP versions.
+ */
+#if PHP_VERSION_ID < 80400
+static zend_always_inline zend_class_entry *zend_register_internal_class_with_flags(
+        const zend_class_entry *orig, zend_class_entry *parent, uint32_t flags)
+{
+    zend_class_entry *ce = zend_register_internal_class_ex(orig, parent);
+    if (EXPECTED(ce != NULL)) {
+        ce->ce_flags |= flags;
+    }
+    return ce;
+}
+#endif
+
+# define PHP_RNP_VERSION "0.4.0"
 
 # if defined(ZTS) && defined(COMPILE_DL_RNP)
 ZEND_TSRMLS_CACHE_EXTERN()
