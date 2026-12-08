@@ -16,9 +16,9 @@
   <email>tse@ribose.com</email>
   <active>yes</active>
  </lead>
- <date>2026-07-19</date>
+ <date>2026-12-08</date>
  <version>
-  <release>0.3.0</release>
+  <release>0.4.0</release>
   <api>0.1</api>
  </version>
  <stability>
@@ -27,10 +27,11 @@
  </stability>
  <license uri="https://github.com/rnpgp/php-rnp/blob/main/LICENSE">BSD 2-Clause License</license>
  <notes><![CDATA[
- * Require librnp 0.18.1 or newer (fixes CVE-2025-13470 in PKESK
-   session key generation)
- * Fix use-after-free in the FFI password callback
- * Support PHP 8.2 through 8.5
+ * Track librnp v0.19.0-rc.1 (post-quantum algorithm support)
+ * Add security profile API and rnp_request_password()
+ * Add key management and user-ID API
+ * Add armor helpers and rnp_calculate_iterations()
+ * Return structured arrays from JSON dump functions
  ]]></notes>
  <contents>
   <dir name="/">
@@ -89,6 +90,25 @@
  <providesextension>rnp</providesextension>
  <extsrcrelease />
  <changelog>
+  <release>
+   <version>
+    <release>0.4.0</release>
+    <api>0.1</api>
+   </version>
+   <stability>
+    <release>beta</release>
+    <api>beta</api>
+   </stability>
+   <date>2026-12-08</date>
+   <license uri="https://github.com/rnpgp/php-rnp/blob/main/LICENSE">BSD 2-Clause License</license>
+   <notes><![CDATA[
+   * Track librnp v0.19.0-rc.1 (post-quantum algorithm support)
+   * Add security profile API and rnp_request_password()
+   * Add key management and user-ID API
+   * Add armor helpers and rnp_calculate_iterations()
+   * Return structured arrays from JSON dump functions
+   ]]></notes>
+  </release>
   <release>
    <version>
     <release>0.3.0</release>
