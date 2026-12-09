@@ -1129,9 +1129,8 @@ PHP_FUNCTION(rnp_op_sign_detached)
 		ret = RNP_ERROR_SIGNING_FAILED;
 		goto done;
 	}
-	zend_hash_internal_pointer_reset(Z_ARRVAL_P(keysfp));
-	while ((current_keyfp = zend_hash_get_current_data(Z_ARRVAL_P(keysfp)))) {
-		zend_hash_move_forward(Z_ARRVAL_P(keysfp));
+	ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(keysfp), current_keyfp) {
+		ZVAL_DEREF(current_keyfp);
 
 		rnp_key_handle_t kh = NULL;
 
@@ -1150,7 +1149,8 @@ PHP_FUNCTION(rnp_op_sign_detached)
 		if (ret != RNP_SUCCESS) {
 			goto done;
 		}
-	}
+	} ZEND_HASH_FOREACH_END();
+
 
 	if ((ret = rnp_op_sign_execute(sign)) != RNP_SUCCESS) {
 		goto done;
@@ -1907,9 +1907,8 @@ PHP_FUNCTION(rnp_op_encrypt)
 		ret = RNP_ERROR_BAD_PARAMETERS;
 		goto done;
 	}
-	zend_hash_internal_pointer_reset(Z_ARRVAL_P(keysfp));
-	while ((current_keyfp = zend_hash_get_current_data(Z_ARRVAL_P(keysfp)))) {
-		zend_hash_move_forward(Z_ARRVAL_P(keysfp));
+	ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(keysfp), current_keyfp) {
+		ZVAL_DEREF(current_keyfp);
 
 		rnp_key_handle_t kh = NULL;
 
@@ -1932,7 +1931,8 @@ PHP_FUNCTION(rnp_op_encrypt)
 		if (ret != RNP_SUCCESS) {
 			goto done;
 		}
-	}
+	} ZEND_HASH_FOREACH_END();
+
 skip_recipients:
 
 	if ((ret = rnp_op_encrypt_execute(encrypt)) != RNP_SUCCESS) {
@@ -2921,10 +2921,8 @@ static rnp_result_t php_rnp_key_signature_add_pref_list(rnp_signature_handle_t s
 	    Z_TYPE_P(list) != IS_ARRAY) {
 		return RNP_SUCCESS;
 	}
-
-	zend_hash_internal_pointer_reset(Z_ARRVAL_P(list));
-	while ((item = zend_hash_get_current_data(Z_ARRVAL_P(list)))) {
-		zend_hash_move_forward(Z_ARRVAL_P(list));
+	ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(list), item) {
+		ZVAL_DEREF(item);
 
 		if (Z_TYPE_P(item) != IS_STRING) {
 			continue;
@@ -2933,7 +2931,7 @@ static rnp_result_t php_rnp_key_signature_add_pref_list(rnp_signature_handle_t s
 		if ((ret = add_fn(sig, Z_STRVAL_P(item)))) {
 			return ret;
 		}
-	}
+	} ZEND_HASH_FOREACH_END();
 
 	return RNP_SUCCESS;
 }
