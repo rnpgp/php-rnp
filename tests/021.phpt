@@ -136,6 +136,39 @@ var_dump(rnp_uid_get_signatures($ffi, $key_b, 'nosuchuid'));
 var_dump(rnp_key_get_signatures($ffi, 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'));
 var_dump(rnp_key_remove_signatures($ffi, 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 0));
 
+// preference lists shared with other owners (refcount > 1) must be iterated
+// read-only: writing to the array during iteration is UB and crashes on
+// PHP >= 8.5 (see https://github.com/rnpgp/php-rnp/issues/22)
+$pref_algs = array('AES256', 'AES192');
+$shared = array('SHA512');
+$op = rnp_key_direct_signature_create($ffi, $key_b, null, array(
+	'hash' => 'SHA512',
+	'preferred_algs' => $pref_algs,
+	'preferred_hashes' => $shared,
+	'preferred_zalgs' => array('ZIP'),
+));
+var_dump(get_class($op));
+var_dump(rnp_key_signature_sign($op));
+$sigs = rnp_key_get_signatures($ffi, $key_b);
+$sig = $sigs[count($sigs) - 1];
+echo $sig['preferred_algs'][0]."\n";
+echo $sig['preferred_hashes'][0]."\n";
+echo $sig['preferred_zalgs'][0]."\n";
+var_dump(count($pref_algs) === 2);
+var_dump(count($shared) === 1);
+
+// reuse the same arrays as preference lists of another signature
+$op = rnp_key_direct_signature_create($ffi, $key_b, null, array(
+	'hash' => 'SHA512',
+	'preferred_algs' => $pref_algs,
+	'preferred_hashes' => $shared,
+));
+var_dump(rnp_key_signature_sign($op));
+$sigs = rnp_key_get_signatures($ffi, $key_b);
+$sig = $sigs[count($sigs) - 1];
+echo implode(',', $sig['preferred_algs'])."\n";
+echo implode(',', $sig['preferred_hashes'])."\n";
+
 rnp_ffi_destroy($ffi);
 ?>
 --EXPECTF--
@@ -188,3 +221,13 @@ bool(false)
 bool(false)
 bool(false)
 bool(false)
+string(15) "RnpKeySignature"
+bool(true)
+AES256
+SHA512
+ZIP
+bool(true)
+bool(true)
+bool(true)
+AES256,AES192
+SHA512
