@@ -48,11 +48,11 @@ typedef struct php_rnp_key_signature
 } php_rnp_key_signature_t;
 
 #define Z_KEYSIG_P(zv) \
-    ((php_rnp_key_signature_t*)((char*)(Z_OBJ_P(zv)) - XtOffsetOf(php_rnp_key_signature_t, std)))
+    ((php_rnp_key_signature_t*)((char*)(Z_OBJ_P(zv)) - offsetof(php_rnp_key_signature_t, std)))
 
 static inline php_rnp_key_signature_t *rnp_key_signature_t_from_obj(zend_object *obj)
 {
-	return ((php_rnp_key_signature_t*)((char*)(obj) - XtOffsetOf(php_rnp_key_signature_t, std)));
+	return ((php_rnp_key_signature_t*)((char*)(obj) - offsetof(php_rnp_key_signature_t, std)));
 }
 
 PHP_RNP_API extern zend_class_entry *rnp_key_signature_t_ce;
