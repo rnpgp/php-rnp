@@ -1,0 +1,12 @@
+{
+    "name": "rnpgp/php-rnp",
+    "description": "OpenPGP support for PHP backed by librnp (RNP)",
+    "type": "php-ext",
+    "license": "BSD-2-Clause",
+    "require": {
+        "php": ">=8.2"
+    },
+    "php-ext": {
+        "extension-name": "rnp"
+    }
+}
