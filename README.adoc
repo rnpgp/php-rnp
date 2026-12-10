@@ -15,6 +15,30 @@ values.
 
 PHP 8.2 or newer is supported (tested up to PHP 8.5).
 
+== Installation
+
+=== PIE (PHP Installer for Extensions)
+
+The extension is packaged for https://packagist.org/[Packagist] and can be
+installed with https://github.com/php/pie[PIE], which builds it from source
+against your PHP installation:
+
+ pie install rnpgp/php-rnp
+
+PIE detects librnp through https://www.freedesktop.org/wiki/Software/pkg-config/[pkg-config],
+so a librnp development package (0.18.1 or newer) must be available on the
+system.
+
+=== Building from source
+
+ phpize
+ ./configure
+ make
+ make install
+
+librnp is detected through pkg-config, so a librnp development package
+(0.18.1 or newer) must be available on the system.
+
 == Documentation
 
 Documentation for this extension is available in https://www.php.net/manual/en/book.rnp.php[PHP Manual].
