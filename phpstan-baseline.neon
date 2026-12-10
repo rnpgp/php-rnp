@@ -1,0 +1,5 @@
+# phpstan baseline (ratchet): findings recorded here are allowed until fixed.
+# Regenerate after fixing findings with:
+#   vendor/bin/phpstan analyse --generate-baseline
+parameters:
+	ignoreErrors: []

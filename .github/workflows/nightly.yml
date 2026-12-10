@@ -1,0 +1,94 @@
+# Copyright (c) 2022-2026 Ribose Inc.
+# All rights reserved.
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions
+# are met:
+# 1. Redistributions of source code must retain the above copyright
+#    notice, this list of conditions and the following disclaimer.
+# 2. Redistributions in binary form must reproduce the above copyright
+#    notice, this list of conditions and the following disclaimer in the
+#    documentation and/or other materials provided with the distribution.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+# ``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+# TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+# PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS OR CONTRIBUTORS
+# BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+# CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+# SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+# INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+# CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+# ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+# POSSIBILITY OF SUCH DAMAGE.
+
+# Nightly debug/ZTS detector: builds PHP from source with --enable-debug
+# --enable-zts, builds the extension against it, and runs the full suite.
+# Segfault-class bugs (the issue #22 stack corruption class) surface only
+# under debug + ZTS combinations, which the release-style binaries used in
+# test.yml do not exercise.
+
+name: nightly
+
+on:
+  schedule:
+#   02:37 UTC daily, off the hour to reduce runner contention
+    - cron: '37 2 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: '${{ github.workflow }}-${{ github.ref }}'
+  cancel-in-progress: false
+
+env:
+  PHP_BRANCH: 'PHP-8.5'
+
+jobs:
+  debug-zts:
+    name: 'debug + ZTS (PHP 8.5, librnp main)'
+    runs-on: ubuntu-latest
+    steps:
+    - name: Install packages
+#     autoconf/bison/re2c: php-src build prerequisites; the rest matches test.yml
+      run: sudo apt-get install autoconf automake bison re2c pkg-config cmake libbotan-3-dev libjson-c-dev libbz2-dev zlib1g-dev libxml2-dev
+
+    - name: Checkout rnp
+      uses: actions/checkout@v4
+      with:
+        repository: rnpgp/rnp
+        path: rnp
+        submodules: true
+
+    - name: Configure rnp
+      run:  cmake -B rnp/build -DBUILD_TESTING=OFF -DENABLE_DOC=OFF -DBUILD_SHARED_LIBS=ON -DCRYPTO_BACKEND=botan3 rnp
+
+    - name: Build rnp
+      run:  cmake --build rnp/build
+
+    - name: Install rnp
+      run:  sudo cmake --install rnp/build
+
+    - name: Checkout php-rnp
+      uses: actions/checkout@v4
+
+    - name: Build PHP from source (debug + ZTS)
+      run: |
+        git clone --depth 1 --branch "${PHP_BRANCH}" https://github.com/php/php-src.git php-src
+        cd php-src
+        ./buildconf --force
+        ./configure --enable-debug --enable-zts --disable-all --without-pear --disable-cgi
+        make -j"$(nproc)"
+        sudo make install
+        php -v
+        php-config --version
+
+    - name: Build
+      run: |
+        phpize
+        ./configure
+        make
+        sudo make install
+
+    - name: Run tests
+      run: |
+        echo "n" | make test
