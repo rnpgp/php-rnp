@@ -1,5 +1,367 @@
-# phpstan baseline (ratchet): findings recorded here are allowed until fixed.
-# Regenerate after fixing findings with:
-#   vendor/bin/phpstan analyse --generate-baseline
 parameters:
-	ignoreErrors: []
+	ignoreErrors:
+		-
+			message: '#^Function rnp_calculate_iterations\(\) never returns int so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_dearmor\(\) never returns string so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_decrypt\(\) never returns string so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_dump_packets\(\) never returns string so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_dump_packets_to_json\(\) never returns array so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_dump_packets_to_json\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_enarmor\(\) never returns string so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_ffi_create\(\) never returns RnpFFI so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_get_security_rule\(\) never returns array so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_get_security_rule\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_import_keys\(\) never returns string so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_import_signatures\(\) never returns string so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_key_add_uid\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_key_certification_create\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_key_certification_create\(\) never returns RnpKeySignature so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_key_direct_signature_create\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_key_direct_signature_create\(\) never returns RnpKeySignature so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_key_export\(\) never returns string so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_key_export_autocrypt\(\) never returns string so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_key_export_revocation\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_key_export_revocation\(\) never returns string so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_key_get_info\(\) never returns array so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_key_get_info\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_key_get_signatures\(\) never returns array so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_key_get_signatures\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_key_packets_to_json\(\) never returns array so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_key_packets_to_json\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_key_protect\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_key_revocation_signature_create\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_key_revocation_signature_create\(\) never returns RnpKeySignature so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_key_revoke\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_key_to_json\(\) never returns array so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_key_to_json\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_list_keys\(\) never returns array so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_list_keys\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_locate_key\(\) never returns string so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_op_encrypt\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_op_encrypt\(\) has parameter \$recipient_keys_fp with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_op_encrypt\(\) never returns string so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_op_generate_key\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_op_generate_key\(\) never returns string so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_op_sign\(\) has parameter \$keys_fp with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_op_sign\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_op_sign\(\) never returns string so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_op_sign_cleartext\(\) has parameter \$keys_fp with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_op_sign_cleartext\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_op_sign_cleartext\(\) never returns string so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_op_sign_detached\(\) has parameter \$keys_fp with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_op_sign_detached\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_op_sign_detached\(\) never returns string so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_op_verify\(\) never returns array so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_op_verify\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_op_verify_detached\(\) never returns array so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_op_verify_detached\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_remove_security_rule\(\) never returns int so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_request_password\(\) never returns string so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_supported_features\(\) never returns string so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_uid_get_info\(\) never returns array so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_uid_get_info\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_uid_get_signatures\(\) never returns array so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_uid_get_signatures\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php

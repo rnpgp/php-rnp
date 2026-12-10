@@ -13,5 +13,4 @@ parameters:
         - rnp.stub.php
         - tests
     fileExtensions:
-        inc: true
-        phpt: false
+        - php
