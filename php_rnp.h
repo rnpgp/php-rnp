@@ -72,7 +72,7 @@ static zend_always_inline zend_class_entry *zend_register_internal_class_with_fl
 }
 #endif
 
-# define PHP_RNP_VERSION "0.4.0"
+# define PHP_RNP_VERSION "0.4.1"
 
 # if defined(ZTS) && defined(COMPILE_DL_RNP)
 ZEND_TSRMLS_CACHE_EXTERN()
