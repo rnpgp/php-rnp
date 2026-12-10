@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- phpcs baseline (ratchet): findings recorded here are allowed until fixed.
-     Regenerate from the repo root after fixing findings with
-     "vendor/bin/phpcs" using the Baseline report, redirected into this file,
-     then commit the updated phpcs-baseline.xml. -->
-<phpcs/>

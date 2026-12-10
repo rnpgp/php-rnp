@@ -2,7 +2,14 @@
 <ruleset name="php-rnp">
     <description>PSR-12 coding standard for the php-rnp PHP sources (extension stub and test helpers)</description>
 
-    <rule ref="PSR12"/>
+    <rule ref="PSR12">
+<!--     rnp.stub.php is a PHP 8 extension stub: it mirrors the extension's
+         global C symbols, so its helper classes are intentionally global and
+         may share one file (php-src stub convention). Do not add sniffs to
+         this exclude list without a matching structural rationale. -->
+        <exclude name="PSR1.Classes.ClassDeclaration.MissingNamespace"/>
+        <exclude name="PSR1.Classes.ClassDeclaration.MultipleClasses"/>
+    </rule>
 
     <file>rnp.stub.php</file>
     <file>tests</file>

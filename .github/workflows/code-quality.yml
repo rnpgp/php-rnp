@@ -59,9 +59,9 @@ jobs:
 #     and commit the updated phpstan-baseline.neon.
       run: vendor/bin/phpstan analyse --no-progress --error-format=github
 
-# phpcs against PSR-12 with a committed, ratcheted baseline
-# (phpcs-baseline.xml). New findings fail the job until the baseline
-# is regenerated and committed.
+# phpcs against PSR-12, with the ratchet living in phpcs.xml.dist: the
+# exclude list carries only structural carve-outs (documented there) and
+# must never grow to silence real findings. New findings fail the job.
   phpcs:
     name: phpcs (PSR-12)
     runs-on: ubuntu-latest
@@ -79,8 +79,4 @@ jobs:
       run: composer install --no-progress --no-interaction --prefer-dist
 
     - name: Run phpcs
-#     Baseline ratchet: after fixing findings, regenerate the baseline from
-#     the repo root with
-#       vendor/bin/phpcs --report=Baseline > phpcs-baseline.xml
-#     and commit phpcs-baseline.xml.
-      run: vendor/bin/phpcs --baseline=phpcs-baseline.xml
+      run: vendor/bin/phpcs
