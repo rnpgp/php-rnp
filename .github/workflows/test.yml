@@ -56,14 +56,47 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: [ '8.2', '8.3', '8.4', '8.5' ]
+        php: [ '8.2', '8.3', '8.4', '8.5', '8.6' ]
+        os: [ ubuntu-latest ]
+        experimental: [ false ]
         rnp: ${{ fromJson(needs.prepare.outputs.matrix) }}
+        include:
+#         PHP 8.5/8.6 legs: allow-failure (continue-on-error) until green.
+#         setup-php serves 8.6 RC builds while 8.6 is not GA.
+        - php: '8.5'
+          experimental: true
+        - php: '8.6'
+          experimental: true
+#         macOS + Windows legs: latest stable PHP against the default librnp ref.
+#         Experimental until the OS-specific build steps are proven green;
+#         remove the flags once the legs are stable.
+        - os: macos-latest
+          php: '8.5'
+          rnp: ''
+          experimental: true
+        - os: windows-latest
+          php: '8.5'
+          rnp: ''
+          experimental: true
 
-    runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.experimental }}
+    runs-on: ${{ matrix.os }}
     steps:
-    - name: Install packages
+    - name: Install packages (Linux)
+      if: runner.os == 'Linux'
 #     build-essential is preinstalled on GHA; libbz2-dev/zlib1g-dev are not on ubuntu-24.04
       run: sudo apt-get install cmake libbotan-3-dev libjson-c-dev libbz2-dev zlib1g-dev
+
+    - name: Install packages (macOS)
+      if: runner.os == 'macOS'
+      run: brew install cmake botan json-c
+
+    - name: Install packages (Windows)
+      if: runner.os == 'Windows'
+#     vcpkg is preinstalled on GitHub windows runners ($VCPKG_INSTALLATION_ROOT);
+#     botan and json-c are built from source, so this leg is slow
+      run: |
+        "$VCPKG_INSTALLATION_ROOT/vcpkg" install --triplet x64-windows botan json-c
 
     - name: Checkout rnp
       uses: actions/checkout@v4
@@ -74,8 +107,15 @@ jobs:
         ref: ${{ matrix.rnp }}
 
     - name: Configure rnp
-#     apt's botan is Botan 3: requires the 'botan3' backend (rnp >= 0.17.1)
-      run:  cmake -B rnp/build -DBUILD_TESTING=OFF -DENABLE_DOC=OFF -DBUILD_SHARED_LIBS=ON -DCRYPTO_BACKEND=botan3 rnp
+#     apt's botan is Botan 3: requires the 'botan3' backend (rnp >= 0.17.1);
+#     Homebrew and vcpkg ship Botan 3 as well. On Windows, rnp is configured
+#     against the preinstalled vcpkg toolchain with the x64-windows triplet.
+      run: |
+        if [ "$RUNNER_OS" = "Windows" ]; then
+          cmake -B rnp/build -DBUILD_TESTING=OFF -DENABLE_DOC=OFF -DBUILD_SHARED_LIBS=ON -DCRYPTO_BACKEND=botan3 -DCMAKE_TOOLCHAIN_FILE="$VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows rnp
+        else
+          cmake -B rnp/build -DBUILD_TESTING=OFF -DENABLE_DOC=OFF -DBUILD_SHARED_LIBS=ON -DCRYPTO_BACKEND=botan3 rnp
+        fi
 
     - name: Build rnp
       run:  cmake --build rnp/build
@@ -86,14 +126,25 @@ jobs:
     - name: php-rnp
       uses: actions/checkout@v4
 
-    - name: Setup PHP
+    - name: Setup PHP (Linux/macOS)
+      if: runner.os != 'Windows'
       uses: shivammathur/setup-php@v2
       with:
         php-version: ${{ matrix.php }}
         tools: phpize
         extensions: json
 
+    - name: Setup PHP (Windows)
+      if: runner.os == 'Windows'
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: ${{ matrix.php }}
+        extensions: json
+
     - name: Build
+#     NOTE for Windows: setup-php does not provide phpize on Windows, so the
+#     PECL-style build fails there; the leg stays experimental until the
+#     php-sdk-binary-tools + config.w32 build path is wired up (issue #27).
       run: |
         phpize
         ./configure

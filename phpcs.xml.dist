@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="php-rnp">
+    <description>PSR-12 coding standard for the php-rnp PHP sources (extension stub and test helpers)</description>
+
+    <rule ref="PSR12"/>
+
+    <file>rnp.stub.php</file>
+    <file>tests</file>
+
+    <arg name="extensions" value="php,inc"/>
+    <arg value="ps"/>
+</ruleset>

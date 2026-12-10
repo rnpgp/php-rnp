@@ -1,0 +1,86 @@
+# Copyright (c) 2022-2026 Ribose Inc.
+# All rights reserved.
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions
+# are met:
+# 1. Redistributions of source code must retain the above copyright
+#    notice, this list of conditions and the following disclaimer.
+# 2. Redistributions in binary form must reproduce the above copyright
+#    notice, this list of conditions and the following disclaimer in the
+#    documentation and/or other materials provided with the distribution.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+# ``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+# TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+# PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS OR CONTRIBUTORS
+# BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+# CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+# SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+# INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+# CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+# ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+# POSSIBILITY OF SUCH DAMAGE.
+
+name: code-quality
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+
+concurrency:
+  group: '${{ github.workflow }}-${{ github.job }}-${{ github.head_ref || github.ref_name }}'
+  cancel-in-progress: true
+
+jobs:
+# phpstan at level max with a committed, ratcheted baseline
+# (phpstan-baseline.neon). New findings fail the job until the baseline
+# is regenerated and committed.
+  phpstan:
+    name: phpstan (level max)
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Setup PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.3'
+        coverage: none
+
+    - name: Install tools
+      run: composer install --no-progress --no-interaction --prefer-dist
+
+    - name: Run phpstan
+#     Baseline ratchet: after fixing findings, regenerate the baseline with
+#       vendor/bin/phpstan analyse --generate-baseline
+#     and commit the updated phpstan-baseline.neon.
+      run: vendor/bin/phpstan analyse --no-progress --error-format=github
+
+# phpcs against PSR-12 with a committed, ratcheted baseline
+# (phpcs-baseline.xml). New findings fail the job until the baseline
+# is regenerated and committed.
+  phpcs:
+    name: phpcs (PSR-12)
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Setup PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.3'
+        coverage: none
+
+    - name: Install tools
+      run: composer install --no-progress --no-interaction --prefer-dist
+
+    - name: Run phpcs
+#     Baseline ratchet: after fixing findings, regenerate the baseline from
+#     the repo root with
+#       vendor/bin/phpcs --report=Baseline > phpcs-baseline.xml
+#     and commit phpcs-baseline.xml.
+      run: vendor/bin/phpcs --baseline=phpcs-baseline.xml

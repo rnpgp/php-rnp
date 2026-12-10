@@ -1,0 +1,13 @@
+{
+    "name": "rnpgp/php-rnp",
+    "description": "OpenPGP support for PHP backed by librnp (RNP)",
+    "type": "project",
+    "license": "BSD-2-Clause",
+    "require-dev": {
+        "phpstan/phpstan": "^2.1",
+        "squizlabs/php_codesniffer": "^3.14"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

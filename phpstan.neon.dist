@@ -1,0 +1,17 @@
+# phpstan configuration: level max with a committed, ratcheted baseline.
+# Scope: the PHP API surface (the extension stub) and the PHP test helpers.
+# The generated C headers (rnp_arginfo.h) and .phpt tests are not analysed.
+#
+# To regenerate the baseline after fixing findings, run:
+#   vendor/bin/phpstan analyse --generate-baseline
+# and commit the updated phpstan-baseline.neon.
+includes:
+    - phpstan-baseline.neon
+parameters:
+    level: max
+    paths:
+        - rnp.stub.php
+        - tests
+    fileExtensions:
+        inc: true
+        phpt: false
