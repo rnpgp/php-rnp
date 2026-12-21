@@ -61,6 +61,24 @@ parameters:
 			path: rnp.stub.php
 
 		-
+			message: '#^Function rnp_get_security_rule_at\(\) never returns array so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_get_security_rule_at\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_get_security_rule_count\(\) never returns int so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
 			message: '#^Function rnp_import_keys\(\) never returns string so it can be removed from the return type\.$#'
 			identifier: return.unusedType
 			count: 1
@@ -68,6 +86,12 @@ parameters:
 
 		-
 			message: '#^Function rnp_import_signatures\(\) never returns string so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_is_fips_mode_enabled\(\) never returns bool so it can be removed from the return type\.$#'
 			identifier: return.unusedType
 			count: 1
 			path: rnp.stub.php

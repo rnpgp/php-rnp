@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 3ae74cd2f7397710873a3d845cb33580a16562cd */
+ * Stub hash: 35ebe0d1af5fb87c4527a537dc0664fa236e4968 */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_rnp_backend_string, 0, 0, IS_STRING, 0)
 ZEND_END_ARG_INFO()
@@ -225,6 +225,19 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_MASK_EX(arginfo_rnp_remove_security_rule, 0, 6, 
 	ZEND_ARG_TYPE_INFO(0, from, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_MASK_EX(arginfo_rnp_get_security_rule_count, 0, 1, MAY_BE_LONG|MAY_BE_FALSE)
+	ZEND_ARG_OBJ_INFO(0, ffi, RnpFFI, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_MASK_EX(arginfo_rnp_get_security_rule_at, 0, 2, MAY_BE_ARRAY|MAY_BE_FALSE)
+	ZEND_ARG_OBJ_INFO(0, ffi, RnpFFI, 0)
+	ZEND_ARG_TYPE_INFO(0, index, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_rnp_is_fips_mode_enabled, 0, 1, _IS_BOOL, 1)
+	ZEND_ARG_OBJ_INFO(0, ffi, RnpFFI, 0)
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_rnp_set_timestamp, 0, 2, _IS_BOOL, 0)
 	ZEND_ARG_OBJ_INFO(0, ffi, RnpFFI, 0)
 	ZEND_ARG_TYPE_INFO(0, timestamp, IS_LONG, 0)
@@ -346,6 +359,9 @@ ZEND_FUNCTION(rnp_key_remove_signatures);
 ZEND_FUNCTION(rnp_add_security_rule);
 ZEND_FUNCTION(rnp_get_security_rule);
 ZEND_FUNCTION(rnp_remove_security_rule);
+ZEND_FUNCTION(rnp_get_security_rule_count);
+ZEND_FUNCTION(rnp_get_security_rule_at);
+ZEND_FUNCTION(rnp_is_fips_mode_enabled);
 ZEND_FUNCTION(rnp_set_timestamp);
 ZEND_FUNCTION(rnp_request_password);
 ZEND_FUNCTION(rnp_key_protect);
@@ -405,6 +421,9 @@ static const zend_function_entry ext_functions[] = {
 	ZEND_FE(rnp_add_security_rule, arginfo_rnp_add_security_rule)
 	ZEND_FE(rnp_get_security_rule, arginfo_rnp_get_security_rule)
 	ZEND_FE(rnp_remove_security_rule, arginfo_rnp_remove_security_rule)
+	ZEND_FE(rnp_get_security_rule_count, arginfo_rnp_get_security_rule_count)
+	ZEND_FE(rnp_get_security_rule_at, arginfo_rnp_get_security_rule_at)
+	ZEND_FE(rnp_is_fips_mode_enabled, arginfo_rnp_is_fips_mode_enabled)
 	ZEND_FE(rnp_set_timestamp, arginfo_rnp_set_timestamp)
 	ZEND_FE(rnp_request_password, arginfo_rnp_request_password)
 	ZEND_FE(rnp_key_protect, arginfo_rnp_key_protect)

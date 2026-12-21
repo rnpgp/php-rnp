@@ -38,6 +38,68 @@
 #include "rnp_arginfo.h"
 #include <rnp/rnp.h>
 #include <rnp/rnp_err.h>
+#include <string.h>
+
+#ifdef PHP_WIN32
+# include <windows.h>
+#else
+# include <dlfcn.h>
+#endif
+
+/* Security-rule action flags added in librnp 0.19.0; define them locally so
+ * the extension still builds against 0.18.1 headers. */
+#ifndef RNP_SECURITY_SIGN_KEY
+# define RNP_SECURITY_SIGN_KEY (1U << 3)
+# define RNP_SECURITY_SIGN_DATA (1U << 4)
+# define RNP_SECURITY_ENCRYPT (1U << 5)
+# define RNP_SECURITY_DECRYPT (1U << 6)
+# define RNP_SECURITY_GENERATE_KEY (1U << 7)
+#endif
+
+/* Security-rule enumeration and the FIPS query were added in librnp 0.19.0.
+ * Resolve them at runtime so the extension keeps loading with 0.18.1. */
+typedef rnp_result_t (*rnp_get_security_rule_count_fn)(rnp_ffi_t, size_t *);
+typedef rnp_result_t (*rnp_get_security_rule_at_fn)(rnp_ffi_t,
+                                                    size_t,
+                                                    char **,
+                                                    char **,
+                                                    uint32_t *,
+                                                    uint64_t *,
+                                                    uint32_t *);
+typedef rnp_result_t (*rnp_is_fips_mode_enabled_fn)(rnp_ffi_t, size_t *);
+
+static void *rnp_lookup_optional_symbol(const char *name)
+{
+#ifdef PHP_WIN32
+	HMODULE mod = NULL;
+
+	if (!GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
+	                        GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+	                        (LPCSTR)(void *)&rnp_version_string, &mod)) {
+		return NULL;
+	}
+	return (void *)GetProcAddress(mod, name);
+#else
+	return dlsym(RTLD_DEFAULT, name);
+#endif
+}
+
+static const char *rnp_rule_type_to_feature(const char *type)
+{
+	if (!type) {
+		return "";
+	}
+	if (strcmp(type, "hash") == 0) {
+		return RNP_FEATURE_HASH_ALG;
+	}
+	if (strcmp(type, "symmetric") == 0) {
+		return RNP_FEATURE_SYMM_ALG;
+	}
+	if (strcmp(type, "public-key") == 0) {
+		return RNP_FEATURE_PK_ALG;
+	}
+	return type;
+}
 
 /* For compatibility with older PHP versions */
 #ifndef ZEND_PARSE_PARAMETERS_NONE
@@ -3429,6 +3491,106 @@ PHP_FUNCTION(rnp_remove_security_rule)
 	RETURN_LONG((zend_long)removed);
 }
 
+PHP_FUNCTION(rnp_get_security_rule_count)
+{
+	zval *zffi;
+	rnp_result_t ret;
+	php_rnp_ffi_t *pffi;
+	size_t count = 0;
+	rnp_get_security_rule_count_fn fn;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(zffi, rnp_ffi_t_ce)
+	ZEND_PARSE_PARAMETERS_END();
+
+	fn = (rnp_get_security_rule_count_fn)rnp_lookup_optional_symbol(
+	    "rnp_get_security_rule_count");
+	if (!fn) {
+		RETURN_FALSE;
+	}
+
+	pffi = Z_FFI_P(zffi);
+	ret = fn(pffi->ffi, &count);
+	if (ret != RNP_SUCCESS) {
+		RETURN_FALSE;
+	}
+
+	RETURN_LONG((zend_long)count);
+}
+
+PHP_FUNCTION(rnp_get_security_rule_at)
+{
+	zval *zffi;
+	zend_long index;
+	rnp_result_t ret;
+	php_rnp_ffi_t *pffi;
+	char *type = NULL;
+	char *name = NULL;
+	uint32_t level = 0;
+	uint64_t from = 0;
+	uint32_t flags = 0;
+	rnp_get_security_rule_at_fn fn;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJECT_OF_CLASS(zffi, rnp_ffi_t_ce)
+		Z_PARAM_LONG(index)
+	ZEND_PARSE_PARAMETERS_END();
+
+	fn = (rnp_get_security_rule_at_fn)rnp_lookup_optional_symbol(
+	    "rnp_get_security_rule_at");
+	if (!fn || index < 0) {
+		RETURN_FALSE;
+	}
+
+	pffi = Z_FFI_P(zffi);
+	ret = fn(pffi->ffi, (size_t)index, &type, &name, &level, &from, &flags);
+	if (ret != RNP_SUCCESS) {
+		if (type) {
+			rnp_buffer_destroy(type);
+		}
+		if (name) {
+			rnp_buffer_destroy(name);
+		}
+		RETURN_FALSE;
+	}
+
+	array_init(return_value);
+	add_assoc_string(return_value, "type", rnp_rule_type_to_feature(type));
+	add_assoc_string(return_value, "name", name ? name : "");
+	add_assoc_long(return_value, "level", (zend_long)level);
+	add_assoc_long(return_value, "from", (zend_long)from);
+	add_assoc_long(return_value, "flags", (zend_long)flags);
+	rnp_buffer_destroy(type);
+	rnp_buffer_destroy(name);
+}
+
+PHP_FUNCTION(rnp_is_fips_mode_enabled)
+{
+	zval *zffi;
+	rnp_result_t ret;
+	php_rnp_ffi_t *pffi;
+	size_t enabled = 0;
+	rnp_is_fips_mode_enabled_fn fn;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(zffi, rnp_ffi_t_ce)
+	ZEND_PARSE_PARAMETERS_END();
+
+	fn = (rnp_is_fips_mode_enabled_fn)rnp_lookup_optional_symbol(
+	    "rnp_is_fips_mode_enabled");
+	if (!fn) {
+		RETURN_NULL();
+	}
+
+	pffi = Z_FFI_P(zffi);
+	ret = fn(pffi->ffi, &enabled);
+	if (ret != RNP_SUCCESS) {
+		RETURN_NULL();
+	}
+
+	RETURN_BOOL(enabled != 0);
+}
+
 PHP_FUNCTION(rnp_set_timestamp)
 {
 	zval *zffi;
@@ -4117,6 +4279,11 @@ PHP_MINIT_FUNCTION(rnp)
 	REGISTER_LONG_CONSTANT("RNP_SECURITY_OVERRIDE", RNP_SECURITY_OVERRIDE, CONST_CS | CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("RNP_SECURITY_VERIFY_KEY", RNP_SECURITY_VERIFY_KEY, CONST_CS | CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("RNP_SECURITY_VERIFY_DATA", RNP_SECURITY_VERIFY_DATA, CONST_CS | CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("RNP_SECURITY_SIGN_KEY", RNP_SECURITY_SIGN_KEY, CONST_CS | CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("RNP_SECURITY_SIGN_DATA", RNP_SECURITY_SIGN_DATA, CONST_CS | CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("RNP_SECURITY_ENCRYPT", RNP_SECURITY_ENCRYPT, CONST_CS | CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("RNP_SECURITY_DECRYPT", RNP_SECURITY_DECRYPT, CONST_CS | CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("RNP_SECURITY_GENERATE_KEY", RNP_SECURITY_GENERATE_KEY, CONST_CS | CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("RNP_SECURITY_REMOVE_ALL", RNP_SECURITY_REMOVE_ALL, CONST_CS | CONST_PERSISTENT);
 
 	REGISTER_LONG_CONSTANT("RNP_KEY_USAGE_CERTIFY", RNP_KEY_USAGE_CERTIFY, CONST_CS | CONST_PERSISTENT);
