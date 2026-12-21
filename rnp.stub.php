@@ -250,6 +250,21 @@ function rnp_remove_security_rule(
     return false;
 }
 
+function rnp_get_security_rule_count(RnpFFI $ffi): int|false
+{
+    return false;
+}
+
+function rnp_get_security_rule_at(RnpFFI $ffi, int $index): array|false
+{
+    return false;
+}
+
+function rnp_is_fips_mode_enabled(RnpFFI $ffi): ?bool
+{
+    return null;
+}
+
 function rnp_set_timestamp(RnpFFI $ffi, int $timestamp): bool
 {
     return false;
