@@ -234,7 +234,13 @@ function rnp_add_security_rule(
     return false;
 }
 
-function rnp_get_security_rule(RnpFFI $ffi, string $type, string $name, int $time): array|false
+function rnp_get_security_rule(
+    RnpFFI $ffi,
+    string $type,
+    string $name,
+    int $time,
+    int $flags = 0
+): array|false
 {
     return false;
 }
