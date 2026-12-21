@@ -31,6 +31,9 @@ var_dump($sha1_insecure);
 var_dump(rnp_get_security_rule_at($ffi, $count));
 var_dump(rnp_get_security_rule_at($ffi, -1));
 
+$rule = rnp_get_security_rule($ffi, RNP_FEATURE_HASH_ALG, 'SHA1', 1700000000, RNP_SECURITY_VERIFY_DATA);
+var_dump($rule['level'] === RNP_SECURITY_INSECURE);
+
 var_dump(is_bool(rnp_is_fips_mode_enabled($ffi)));
 
 var_dump(RNP_SECURITY_SIGN_KEY === (1 << 3));
@@ -47,6 +50,7 @@ bool(true)
 bool(true)
 bool(false)
 bool(false)
+bool(true)
 bool(true)
 bool(true)
 bool(true)

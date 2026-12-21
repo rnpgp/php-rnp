@@ -3427,21 +3427,25 @@ PHP_FUNCTION(rnp_get_security_rule)
 	zend_string *type;
 	zend_string *name;
 	zend_long time;
+	zend_long usage = 0;
 
 	rnp_result_t   ret;
 	php_rnp_ffi_t *pffi;
-	uint32_t flags = 0;
+	uint32_t flags;
 	uint64_t from = 0;
 	uint32_t level = 0;
 
-	ZEND_PARSE_PARAMETERS_START(4, 4);
+	ZEND_PARSE_PARAMETERS_START(4, 5);
 		Z_PARAM_OBJECT_OF_CLASS(zffi, rnp_ffi_t_ce)
 		Z_PARAM_STR(type)
 		Z_PARAM_STR(name)
 		Z_PARAM_LONG(time)
+		Z_PARAM_OPTIONAL
+		Z_PARAM_LONG(usage)
 	ZEND_PARSE_PARAMETERS_END();
 
 	pffi = Z_FFI_P(zffi);
+	flags = (uint32_t)usage;
 
 	ret = rnp_get_security_rule(pffi->ffi, ZSTR_VAL(type), ZSTR_VAL(name),
 				    (uint64_t)time, &flags, &from, &level);
