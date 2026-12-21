@@ -1,10 +1,10 @@
 --TEST--
-encrypt/decrypt test
+encrypt/decrypt test - botan backend
 --EXTENSIONS--
 rnp
 --SKIPIF--
 <?php
-if (!strcasecmp(rnp_backend_string(), "openssl")) die("skip OpenSSL backend");
+if (strcasecmp(rnp_backend_string(), "botan") != 0) die("skip not a Botan backend");
 ?>
 --CAPTURE_STDIO--
 STDIN STDOUT
