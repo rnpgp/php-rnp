@@ -240,8 +240,7 @@ function rnp_get_security_rule(
     string $name,
     int $time,
     int $flags = 0
-): array|false
-{
+): array|false {
     return false;
 }
 
