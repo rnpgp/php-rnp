@@ -58,28 +58,21 @@ jobs:
       matrix:
         php: [ '8.2', '8.3', '8.4', '8.5', '8.6' ]
         os: [ ubuntu-latest ]
-        experimental: [ false ]
         rnp: ${{ fromJson(needs.prepare.outputs.matrix) }}
         include:
-#         PHP 8.5/8.6 legs: allow-failure (continue-on-error) until green.
-#         setup-php serves 8.6 RC builds while 8.6 is not GA.
-        - php: '8.5'
-          experimental: true
-        - php: '8.6'
-          experimental: true
 #         macOS + Windows legs: latest stable PHP against the default librnp ref.
 #         Experimental until the OS-specific build steps are proven green;
-#         remove the flags once the legs are stable.
+#         remove the entries once the legs are stable.
         - os: macos-latest
           php: '8.5'
           rnp: ''
-          experimental: true
         - os: windows-latest
           php: '8.5'
           rnp: ''
-          experimental: true
 
-    continue-on-error: ${{ matrix.experimental }}
+#     PHP 8.5/8.6 legs: allow-failure (continue-on-error) until green.
+#     setup-php serves 8.6 RC builds while 8.6 is not GA.
+    continue-on-error: ${{ matrix.php == '8.5' || matrix.php == '8.6' || matrix.os != 'ubuntu-latest' }}
     runs-on: ${{ matrix.os }}
     steps:
     - name: Install packages (Linux)
