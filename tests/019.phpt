@@ -16,6 +16,9 @@ function password_callback(string $key_fp, string $pgp_context, string &$passwor
 
 $ffi = rnp_ffi_create('GPG', 'GPG');
 
+// allow RSA encryption so the generated RSA subkeys are usable as recipients
+rnp_add_security_rule($ffi, RNP_FEATURE_PK_ALG, 'RSA', RNP_SECURITY_OVERRIDE, 0, RNP_SECURITY_DEFAULT);
+
 $key1 = rnp_op_generate_key($ffi, 'testuserid1', 'RSA', 'RSA');
 $key2 = rnp_op_generate_key($ffi, 'testuserid2', 'DSA', 'RSA');
 

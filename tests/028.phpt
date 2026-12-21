@@ -14,6 +14,9 @@ require_once('checkdump.inc');
 
 $ffi = rnp_ffi_create('GPG', 'GPG');
 
+// allow RSA encryption so the generated RSA subkey is usable as a recipient
+rnp_add_security_rule($ffi, RNP_FEATURE_PK_ALG, 'RSA', RNP_SECURITY_OVERRIDE, 0, RNP_SECURITY_DEFAULT);
+
 $key = rnp_op_generate_key($ffi, 'metatest', 'RSA', 'RSA');
 
 // literal data file name and modification time
