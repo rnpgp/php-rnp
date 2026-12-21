@@ -2,6 +2,13 @@
 security profile enumeration, FIPS query, and action flags
 --EXTENSIONS--
 rnp
+--SKIPIF--
+<?php
+$ffi = rnp_ffi_create('GPG', 'GPG');
+$supported = rnp_get_security_rule_count($ffi) !== false;
+rnp_ffi_destroy($ffi);
+if (!$supported) die('skip requires librnp 0.19.0 or newer');
+?>
 --FILE--
 <?php
 
