@@ -11,8 +11,19 @@ $ffi = rnp_ffi_create('GPG', 'GPG');
 
 $key = rnp_op_generate_key($ffi, 'sectest', 'RSA');
 
+// Newer security profiles restrict SHA1 for signing as well as verification.
+// Limit this override to signing so verification still reports the signature
+// as invalid; older librnp rejects the action flag and allows SHA1 signing.
+$sign_rule = rnp_add_security_rule($ffi, RNP_FEATURE_HASH_ALG, 'SHA1',
+    RNP_SECURITY_OVERRIDE | RNP_SECURITY_SIGN_DATA, 0, RNP_SECURITY_DEFAULT);
+
 $data = "some data to sign";
 $signature = rnp_op_sign_detached($ffi, $data, array($key), array('hash' => 'SHA1'));
+
+if ($sign_rule) {
+    rnp_remove_security_rule($ffi, RNP_FEATURE_HASH_ALG, 'SHA1',
+        RNP_SECURITY_DEFAULT, RNP_SECURITY_OVERRIDE | RNP_SECURITY_SIGN_DATA, 0);
+}
 
 // SHA1 data signatures are considered insecure by the default rules
 $verify_stats = rnp_op_verify_detached($ffi, $data, $signature);
