@@ -35,6 +35,10 @@ echo strlen($key_fp)."\n";
 
 var_dump(rnp_ffi_set_pass_provider($ffi, 'password_callback'));
 
+// librnp main rejects the deprecated password-provider request for a new key;
+// earlier libraries generate the key and return its fingerprint.
+$probe = rnp_op_generate_key($ffi, 'password_probe', 'RSA', 'RSA',
+			     array('bits' => 2048, 'request_password' => true));
 $key_fp = rnp_op_generate_key($ffi, 'testuserid_options_askpassword', 'RSA', 'RSA',
 			      array('bits' => 3072,
 			            'hash' => 'SHA512',
@@ -42,7 +46,11 @@ $key_fp = rnp_op_generate_key($ffi, 'testuserid_options_askpassword', 'RSA', 'RS
 				    'request_password' => true)
 				);
 
-echo strlen($key_fp)."\n";
+if ($probe === false) {
+	var_dump($key_fp === false);
+} else {
+	var_dump(strlen($key_fp) === 40);
+}
 
 rnp_ffi_destroy($ffi);
 ?>
@@ -53,4 +61,4 @@ bool(true)
 40
 40
 bool(true)
-40
+bool(true)
