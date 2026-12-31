@@ -4,6 +4,19 @@
 # define PHP_RNP_H
 
 #include "php.h"
+
+/* rnp.h declares the functions for RFC 9580 version 6 keys and post-quantum
+ * encryption only for consumers that define these. librnp 0.19.0-rc.1 calls
+ * them RNP_EXPERIMENTAL_CRYPTO_REFRESH and RNP_EXPERIMENTAL_PQC; later builds
+ * (0.19.0-rc.2 and main) renamed them RNP_CRYPTO_REFRESH and RNP_PQC. A librnp
+ * exports the functions only from a build with the crypto refresh or with
+ * post-quantum cryptography enabled, so they are called only when config.m4
+ * found them (HAVE_RNP_OP_...). */
+#define RNP_EXPERIMENTAL_CRYPTO_REFRESH
+#define RNP_EXPERIMENTAL_PQC
+#define RNP_CRYPTO_REFRESH
+#define RNP_PQC
+
 #include <rnp/rnp.h>
 #include <rnp/rnp_err.h>
 

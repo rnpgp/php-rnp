@@ -574,6 +574,14 @@ PHP_FUNCTION(rnp_calculate_iterations)
 	RETURN_LONG((zend_long)iterations);
 }
 
+/* Report an option that the librnp the extension was built with does not support. */
+static void
+php_rnp_unsupported_option(const char *option, const char *needs)
+{
+	zend_throw_error(NULL, "%s(): option \"%s\" needs a librnp build with %s",
+	                 get_active_function_name(), option, needs);
+}
+
 PHP_FUNCTION(rnp_op_generate_key)
 {
 	zval *zffi;
@@ -660,6 +668,20 @@ PHP_FUNCTION(rnp_op_generate_key)
 			if ((ret = rnp_op_generate_set_expiration(op, Z_LVAL_P(data)))) {
 				goto done;
 			}
+		}
+		/* Version 6 keys (RFC 9580) instead of the default version 4. A subkey
+		 * inherits the version of its primary key. */
+		if ((data = zend_hash_str_find(Z_ARRVAL_P(options), "v6", sizeof("v6") - 1)) != NULL &&
+			Z_TYPE_P(data) == IS_TRUE) {
+#ifdef HAVE_RNP_OP_GENERATE_SET_V6_KEY
+			if ((ret = rnp_op_generate_set_v6_key(op))) {
+				goto done;
+			}
+#else
+			php_rnp_unsupported_option("v6", "the crypto refresh");
+			ret = RNP_ERROR_NOT_SUPPORTED;
+			goto done;
+#endif
 		}
 	}
 
@@ -1701,6 +1723,7 @@ PHP_FUNCTION(rnp_op_verify)
 	zval *zffi;
 	zend_string *data;
 	zend_long flags = 0;
+	zend_long output_limit = 0;
 
 	rnp_result_t ret = RNP_ERROR_VERIFICATION_FAILED;
 	rnp_result_t verify_result = RNP_ERROR_VERIFICATION_FAILED;
@@ -1709,11 +1732,12 @@ PHP_FUNCTION(rnp_op_verify)
 	rnp_output_t null_output = NULL;
 	rnp_op_verify_t verify = NULL;
 
-	ZEND_PARSE_PARAMETERS_START(2, 3);
+	ZEND_PARSE_PARAMETERS_START(2, 4);
 		Z_PARAM_OBJECT_OF_CLASS(zffi, rnp_ffi_t_ce)
 		Z_PARAM_STR(data)
 		Z_PARAM_OPTIONAL
 		Z_PARAM_LONG(flags)
+		Z_PARAM_LONG(output_limit)
 	ZEND_PARSE_PARAMETERS_END();
 
 	pffi = Z_FFI_P(zffi);
@@ -1736,6 +1760,18 @@ PHP_FUNCTION(rnp_op_verify)
 		goto done;
 	}
 
+	if (output_limit) {
+#ifdef HAVE_RNP_OP_VERIFY_SET_OUTPUT_LIMIT
+		if ((ret = rnp_op_verify_set_output_limit(verify, (uint64_t)output_limit))) {
+			goto done;
+		}
+#else
+		php_rnp_unsupported_option("output_limit", "librnp 0.19.0");
+		ret = RNP_ERROR_NOT_SUPPORTED;
+		goto done;
+#endif
+	}
+
 	verify_result = rnp_op_verify_execute(verify);
 
 	ret = php_rnp_fill_verify_retval(return_value, verify, verify_result, true);
@@ -1756,6 +1792,7 @@ PHP_FUNCTION(rnp_op_verify_detached)
 	zend_string *data;
 	zend_string *signature;
 	zend_long flags = 0;
+	zend_long output_limit = 0;
 
 	rnp_result_t   ret = RNP_ERROR_VERIFICATION_FAILED;
 	rnp_result_t verify_result = RNP_ERROR_VERIFICATION_FAILED;
@@ -1764,12 +1801,13 @@ PHP_FUNCTION(rnp_op_verify_detached)
 	rnp_input_t mem_sig_input = NULL;
 	rnp_op_verify_t verify = NULL;
 
-	ZEND_PARSE_PARAMETERS_START(3, 4);
+	ZEND_PARSE_PARAMETERS_START(3, 5);
 		Z_PARAM_OBJECT_OF_CLASS(zffi, rnp_ffi_t_ce)
 		Z_PARAM_STR(data)
 		Z_PARAM_STR(signature)
 		Z_PARAM_OPTIONAL
 		Z_PARAM_LONG(flags)
+		Z_PARAM_LONG(output_limit)
 	ZEND_PARSE_PARAMETERS_END();
 
 	pffi = Z_FFI_P(zffi);
@@ -1792,6 +1830,18 @@ PHP_FUNCTION(rnp_op_verify_detached)
 		goto done;
 	}
 
+	if (output_limit) {
+#ifdef HAVE_RNP_OP_VERIFY_SET_OUTPUT_LIMIT
+		if ((ret = rnp_op_verify_set_output_limit(verify, (uint64_t)output_limit))) {
+			goto done;
+		}
+#else
+		php_rnp_unsupported_option("output_limit", "librnp 0.19.0");
+		ret = RNP_ERROR_NOT_SUPPORTED;
+		goto done;
+#endif
+	}
+
 	verify_result = rnp_op_verify_execute(verify);
 
 	ret = php_rnp_fill_verify_retval(return_value, verify, verify_result, false);
@@ -1804,6 +1854,344 @@ done:
 		zval_ptr_dtor(return_value);
 		RETURN_FALSE;
 	}
+}
+
+#if defined(HAVE_RNP_ENTROPY_ENCODE_HUMAN_READABLE) ||                                   \
+  defined(HAVE_RNP_ENTROPY_DECODE_HUMAN_READABLE) || defined(HAVE_RNP_ENTROPY_ENCODING_VALIDATE)
+/* Fill the parameters of the human-readable entropy encoding from an options
+ * array. Fields that are not given select the library defaults. */
+static void
+php_rnp_fill_entropy_params(zval *options, rnp_entropy_encoding_params_t *params)
+{
+	zval *opt;
+
+	memset(params, 0, sizeof(*params));
+
+	if (!options || Z_TYPE_P(options) != IS_ARRAY) {
+		return;
+	}
+
+	if ((opt = zend_hash_str_find(Z_ARRVAL_P(options), "alphabet", sizeof("alphabet") - 1)) != NULL &&
+	    Z_TYPE_P(opt) == IS_STRING) {
+		params->alphabet = Z_STRVAL_P(opt);
+	}
+	if ((opt = zend_hash_str_find(Z_ARRVAL_P(options), "entropy_bits", sizeof("entropy_bits") - 1)) != NULL &&
+	    Z_TYPE_P(opt) == IS_LONG) {
+		params->entropy_bits = (size_t) Z_LVAL_P(opt);
+	}
+	if ((opt = zend_hash_str_find(Z_ARRVAL_P(options), "group_size", sizeof("group_size") - 1)) != NULL &&
+	    Z_TYPE_P(opt) == IS_LONG) {
+		params->group_size = (size_t) Z_LVAL_P(opt);
+	}
+	if ((opt = zend_hash_str_find(Z_ARRVAL_P(options), "disable_group_ids", sizeof("disable_group_ids") - 1)) != NULL &&
+	    Z_TYPE_P(opt) == IS_TRUE) {
+		params->disable_group_ids = true;
+	}
+	if ((opt = zend_hash_str_find(Z_ARRVAL_P(options), "disable_checksum", sizeof("disable_checksum") - 1)) != NULL &&
+	    Z_TYPE_P(opt) == IS_TRUE) {
+		params->disable_checksum = true;
+	}
+	if ((opt = zend_hash_str_find(Z_ARRVAL_P(options), "checksum_bits", sizeof("checksum_bits") - 1)) != NULL &&
+	    Z_TYPE_P(opt) == IS_LONG) {
+		params->checksum_bits = (size_t) Z_LVAL_P(opt);
+	}
+	if ((opt = zend_hash_str_find(Z_ARRVAL_P(options), "checksum_id", sizeof("checksum_id") - 1)) != NULL &&
+	    Z_TYPE_P(opt) == IS_STRING && Z_STRLEN_P(opt) > 0) {
+		params->checksum_id = Z_STRVAL_P(opt)[0];
+	}
+	if ((opt = zend_hash_str_find(Z_ARRVAL_P(options), "separator", sizeof("separator") - 1)) != NULL &&
+	    Z_TYPE_P(opt) == IS_STRING) {
+		params->separator = Z_STRVAL_P(opt);
+	}
+}
+#endif
+
+PHP_FUNCTION(rnp_backup_archive_create)
+{
+#ifdef HAVE_RNP_BACKUP_ARCHIVE_CREATE
+	zval *zffi;
+	zval *keysfp;
+	zend_string *signing_key_fp;
+	zend_string *encryption_key_fp;
+	zval *options = NULL;
+	zval *val;
+	zval *opt;
+
+	rnp_result_t                ret = RNP_ERROR_GENERIC;
+	php_rnp_ffi_t              *pffi;
+	rnp_key_handle_t            signing_key = NULL;
+	rnp_key_handle_t            encryption_key = NULL;
+	rnp_key_handle_t           *keys = NULL;
+	size_t                      key_count = 0;
+	size_t                      i = 0;
+	rnp_output_t                output = NULL;
+	uint8_t                    *buf = NULL;
+	size_t                      buf_len = 0;
+	rnp_backup_archive_params_t params;
+
+	ZEND_PARSE_PARAMETERS_START(4, 5);
+		Z_PARAM_OBJECT_OF_CLASS(zffi, rnp_ffi_t_ce)
+		Z_PARAM_ARRAY(keysfp)
+		Z_PARAM_STR(signing_key_fp)
+		Z_PARAM_STR(encryption_key_fp)
+		Z_PARAM_OPTIONAL
+		Z_PARAM_ARRAY(options)
+	ZEND_PARSE_PARAMETERS_END();
+
+	pffi = Z_FFI_P(zffi);
+	memset(&params, 0, sizeof(params));
+
+	key_count = zend_hash_num_elements(Z_ARRVAL_P(keysfp));
+	if (!key_count) {
+		zend_throw_error(NULL, "%s(): at least one key is required",
+		                 get_active_function_name());
+		RETURN_FALSE;
+	}
+
+	keys = ecalloc(key_count, sizeof(*keys));
+
+	ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(keysfp), val) {
+		if (Z_TYPE_P(val) != IS_STRING) {
+			ret = RNP_ERROR_BAD_PARAMETERS;
+			goto done;
+		}
+		if ((ret = rnp_locate_key(pffi->ffi, "fingerprint", Z_STRVAL_P(val), &keys[i]))) {
+			goto done;
+		}
+		if (!keys[i]) {
+			ret = RNP_ERROR_KEY_NOT_FOUND;
+			goto done;
+		}
+		i++;
+	}
+	ZEND_HASH_FOREACH_END();
+
+	if ((ret = rnp_locate_key(pffi->ffi, "fingerprint", ZSTR_VAL(signing_key_fp), &signing_key))) {
+		goto done;
+	}
+	if (!signing_key) {
+		ret = RNP_ERROR_KEY_NOT_FOUND;
+		goto done;
+	}
+	if ((ret = rnp_locate_key(pffi->ffi, "fingerprint", ZSTR_VAL(encryption_key_fp), &encryption_key))) {
+		goto done;
+	}
+	if (!encryption_key) {
+		ret = RNP_ERROR_KEY_NOT_FOUND;
+		goto done;
+	}
+
+	if (options && Z_TYPE_P(options) == IS_ARRAY) {
+		if ((opt = zend_hash_str_find(Z_ARRVAL_P(options), "hash", sizeof("hash") - 1)) != NULL &&
+		    Z_TYPE_P(opt) == IS_STRING) {
+			params.hash = Z_STRVAL_P(opt);
+		}
+		if ((opt = zend_hash_str_find(Z_ARRVAL_P(options), "cipher", sizeof("cipher") - 1)) != NULL &&
+		    Z_TYPE_P(opt) == IS_STRING) {
+			params.cipher = Z_STRVAL_P(opt);
+		}
+		if ((opt = zend_hash_str_find(Z_ARRVAL_P(options), "aead", sizeof("aead") - 1)) != NULL &&
+		    Z_TYPE_P(opt) == IS_STRING) {
+			params.aead = Z_STRVAL_P(opt);
+		}
+	}
+
+	if ((ret = rnp_output_to_memory(&output, 0))) {
+		goto done;
+	}
+
+	if ((ret = rnp_backup_archive_create(pffi->ffi, keys, key_count, signing_key,
+	                                     encryption_key, &params, output))) {
+		goto done;
+	}
+
+	if ((ret = rnp_output_memory_get_buf(output, &buf, &buf_len, false))) {
+		goto done;
+	}
+
+	ZVAL_STRINGL(return_value, (char *) buf, buf_len);
+done:
+	for (i = 0; i < key_count; i++) {
+		if (keys[i]) {
+			(void) rnp_key_handle_destroy(keys[i]);
+		}
+	}
+	efree(keys);
+	if (signing_key) {
+		(void) rnp_key_handle_destroy(signing_key);
+	}
+	if (encryption_key) {
+		(void) rnp_key_handle_destroy(encryption_key);
+	}
+	(void) rnp_output_destroy(output);
+
+	if (ret != RNP_SUCCESS) {
+		RETURN_FALSE;
+	}
+#else
+	zend_throw_error(NULL,
+	                 "%s(): needs a librnp build with backup archive support",
+	                 get_active_function_name());
+	RETURN_FALSE;
+#endif
+}
+
+PHP_FUNCTION(rnp_backup_archive_load)
+{
+#ifdef HAVE_RNP_BACKUP_ARCHIVE_LOAD
+	zval *zffi;
+	zend_string *input;
+	zend_string *decryption_key_fp;
+	zend_string *signing_key_public_fp;
+
+	rnp_result_t     ret = RNP_ERROR_GENERIC;
+	php_rnp_ffi_t   *pffi;
+	rnp_key_handle_t decryption_key = NULL;
+	rnp_key_handle_t signing_key_public = NULL;
+	rnp_input_t      mem_input = NULL;
+
+	ZEND_PARSE_PARAMETERS_START(4, 4);
+		Z_PARAM_OBJECT_OF_CLASS(zffi, rnp_ffi_t_ce)
+		Z_PARAM_STR(input)
+		Z_PARAM_STR(decryption_key_fp)
+		Z_PARAM_STR(signing_key_public_fp)
+	ZEND_PARSE_PARAMETERS_END();
+
+	pffi = Z_FFI_P(zffi);
+
+	if ((ret = rnp_locate_key(pffi->ffi, "fingerprint", ZSTR_VAL(decryption_key_fp), &decryption_key))) {
+		goto done;
+	}
+	if (!decryption_key) {
+		ret = RNP_ERROR_KEY_NOT_FOUND;
+		goto done;
+	}
+	if ((ret = rnp_locate_key(pffi->ffi, "fingerprint", ZSTR_VAL(signing_key_public_fp), &signing_key_public))) {
+		goto done;
+	}
+	if (!signing_key_public) {
+		ret = RNP_ERROR_KEY_NOT_FOUND;
+		goto done;
+	}
+
+	if ((ret = rnp_input_from_memory(&mem_input, (uint8_t *) ZSTR_VAL(input), ZSTR_LEN(input), false))) {
+		goto done;
+	}
+
+	ret = rnp_backup_archive_load(pffi->ffi, mem_input, decryption_key, signing_key_public);
+done:
+	if (decryption_key) {
+		(void) rnp_key_handle_destroy(decryption_key);
+	}
+	if (signing_key_public) {
+		(void) rnp_key_handle_destroy(signing_key_public);
+	}
+	(void) rnp_input_destroy(mem_input);
+
+	RETURN_BOOL(ret == RNP_SUCCESS);
+#else
+	zend_throw_error(NULL,
+	                 "%s(): needs a librnp build with backup archive support",
+	                 get_active_function_name());
+	RETURN_FALSE;
+#endif
+}
+
+PHP_FUNCTION(rnp_entropy_encode_human_readable)
+{
+#ifdef HAVE_RNP_ENTROPY_ENCODE_HUMAN_READABLE
+	zval *zffi;
+	zval *options = NULL;
+
+	rnp_result_t                  ret;
+	php_rnp_ffi_t                *pffi;
+	rnp_entropy_encoding_params_t params;
+	char                         *structured = NULL;
+	char                         *flat = NULL;
+
+	ZEND_PARSE_PARAMETERS_START(1, 2);
+		Z_PARAM_OBJECT_OF_CLASS(zffi, rnp_ffi_t_ce)
+		Z_PARAM_OPTIONAL
+		Z_PARAM_ARRAY(options)
+	ZEND_PARSE_PARAMETERS_END();
+
+	pffi = Z_FFI_P(zffi);
+	php_rnp_fill_entropy_params(options, &params);
+
+	ret = rnp_entropy_encode_human_readable(pffi->ffi, &params, &structured, &flat);
+	if (ret != RNP_SUCCESS) {
+		RETURN_FALSE;
+	}
+
+	array_init(return_value);
+	add_assoc_string(return_value, "structured", structured ? structured : "");
+	add_assoc_string(return_value, "flat", flat ? flat : "");
+	rnp_buffer_destroy(structured);
+	rnp_buffer_destroy(flat);
+#else
+	zend_throw_error(NULL,
+	                 "%s(): needs a librnp build with entropy encoding support",
+	                 get_active_function_name());
+	RETURN_FALSE;
+#endif
+}
+
+PHP_FUNCTION(rnp_entropy_decode_human_readable)
+{
+#ifdef HAVE_RNP_ENTROPY_DECODE_HUMAN_READABLE
+	zend_string *structured_form;
+	zval *options = NULL;
+
+	rnp_entropy_encoding_params_t params;
+	char                         *flat = NULL;
+
+	ZEND_PARSE_PARAMETERS_START(1, 2);
+		Z_PARAM_STR(structured_form)
+		Z_PARAM_OPTIONAL
+		Z_PARAM_ARRAY(options)
+	ZEND_PARSE_PARAMETERS_END();
+
+	php_rnp_fill_entropy_params(options, &params);
+
+	if (rnp_entropy_decode_human_readable(ZSTR_VAL(structured_form), &params, &flat) !=
+	    RNP_SUCCESS) {
+		RETURN_FALSE;
+	}
+
+	RETVAL_STRING(flat ? flat : "");
+	rnp_buffer_destroy(flat);
+#else
+	zend_throw_error(NULL,
+	                 "%s(): needs a librnp build with entropy encoding support",
+	                 get_active_function_name());
+	RETURN_FALSE;
+#endif
+}
+
+PHP_FUNCTION(rnp_entropy_encoding_validate)
+{
+#ifdef HAVE_RNP_ENTROPY_ENCODING_VALIDATE
+	zend_string *structured_form;
+	zval *options = NULL;
+
+	rnp_entropy_encoding_params_t params;
+
+	ZEND_PARSE_PARAMETERS_START(1, 2);
+		Z_PARAM_STR(structured_form)
+		Z_PARAM_OPTIONAL
+		Z_PARAM_ARRAY(options)
+	ZEND_PARSE_PARAMETERS_END();
+
+	php_rnp_fill_entropy_params(options, &params);
+
+	RETURN_BOOL(rnp_entropy_encoding_validate(ZSTR_VAL(structured_form), &params) ==
+	            RNP_SUCCESS);
+#else
+	zend_throw_error(NULL,
+	                 "%s(): needs a librnp build with entropy encoding support",
+	                 get_active_function_name());
+	RETURN_FALSE;
+#endif
 }
 
 PHP_FUNCTION(rnp_op_encrypt)
@@ -1941,6 +2329,51 @@ PHP_FUNCTION(rnp_op_encrypt)
 			if ((ret = rnp_op_encrypt_set_flags(encrypt, Z_LVAL_P(opt)))) {
 				goto done;
 			}
+		}
+
+		/* Version 6 Public-Key Encrypted Session Key packets, which produce a
+		 * version 2 SEIPD packet where the recipients allow it (RFC 9580). */
+		if ((opt = zend_hash_str_find(Z_ARRVAL_P(options), "pkesk_v6", sizeof("pkesk_v6") - 1)) != NULL &&
+			Z_TYPE_P(opt) == IS_TRUE) {
+#ifdef HAVE_RNP_OP_ENCRYPT_ENABLE_PKESK_V6
+			if ((ret = rnp_op_encrypt_enable_pkesk_v6(encrypt))) {
+				goto done;
+			}
+#else
+			php_rnp_unsupported_option("pkesk_v6", "the crypto refresh");
+			ret = RNP_ERROR_NOT_SUPPORTED;
+			goto done;
+#endif
+		}
+
+		/* Version 6 Symmetric-Key Encrypted Session Key packets, which produce a
+		 * version 2 SEIPD packet where an AEAD algorithm is chosen (RFC 9580). */
+		if ((opt = zend_hash_str_find(Z_ARRVAL_P(options), "skesk_v6", sizeof("skesk_v6") - 1)) != NULL &&
+			Z_TYPE_P(opt) == IS_TRUE) {
+#ifdef HAVE_RNP_OP_ENCRYPT_ENABLE_SKESK_V6
+			if ((ret = rnp_op_encrypt_enable_skesk_v6(encrypt))) {
+				goto done;
+			}
+#else
+			php_rnp_unsupported_option("skesk_v6", "the crypto refresh");
+			ret = RNP_ERROR_NOT_SUPPORTED;
+			goto done;
+#endif
+		}
+
+		/* Prefer post-quantum encryption subkeys over classical ones. This must
+		 * precede the addition of the recipients, which selects the subkeys. */
+		if ((opt = zend_hash_str_find(Z_ARRVAL_P(options), "prefer_pqc", sizeof("prefer_pqc") - 1)) != NULL &&
+			Z_TYPE_P(opt) == IS_TRUE) {
+#ifdef HAVE_RNP_OP_ENCRYPT_PREFER_PQC_ENC_SUBKEY
+			if ((ret = rnp_op_encrypt_prefer_pqc_enc_subkey(encrypt))) {
+				goto done;
+			}
+#else
+			php_rnp_unsupported_option("prefer_pqc", "post-quantum cryptography");
+			ret = RNP_ERROR_NOT_SUPPORTED;
+			goto done;
+#endif
 		}
 
 		if ((opt = zend_hash_str_find(Z_ARRVAL_P(options), "file_name", sizeof("file_name") - 1)) != NULL &&
