@@ -1,6 +1,24 @@
 parameters:
 	ignoreErrors:
 		-
+			message: '#^Function rnp_backup_archive_create\(\) has parameter \$keys_fp with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_backup_archive_create\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_backup_archive_create\(\) never returns string so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
 			message: '#^Function rnp_calculate_iterations\(\) never returns int so it can be removed from the return type\.$#'
 			identifier: return.unusedType
 			count: 1
@@ -39,6 +57,42 @@ parameters:
 		-
 			message: '#^Function rnp_enarmor\(\) never returns string so it can be removed from the return type\.$#'
 			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_entropy_decode_human_readable\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_entropy_decode_human_readable\(\) never returns string so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_entropy_encode_human_readable\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_entropy_encode_human_readable\(\) never returns array so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_entropy_encode_human_readable\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: rnp.stub.php
+
+		-
+			message: '#^Function rnp_entropy_encoding_validate\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
 			count: 1
 			path: rnp.stub.php
 

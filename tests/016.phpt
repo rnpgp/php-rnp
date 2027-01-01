@@ -9,10 +9,20 @@ require_once "testkeys.inc";
 
 $ffi = rnp_ffi_create('GPG', 'GPG');
 
-//empty input (succeeds with an empty key list since librnp 0.18)
-var_dump(rnp_import_keys($ffi, "", RNP_LOAD_SAVE_PUBLIC_KEYS));
+// librnp main appends an errors list to the import result; earlier libraries
+// report only the keys.
+function normalize_import_result($result)
+{
+	if (!is_string($result)) {
+		return $result;
+	}
+	return str_replace(",\n  \"errors\":[]", '', $result);
+}
 
-var_dump(rnp_import_keys($ffi, $keyring1_pubring, RNP_LOAD_SAVE_PUBLIC_KEYS));
+//empty input (succeeds with an empty key list since librnp 0.18)
+var_dump(normalize_import_result(rnp_import_keys($ffi, "", RNP_LOAD_SAVE_PUBLIC_KEYS)));
+
+var_dump(normalize_import_result(rnp_import_keys($ffi, $keyring1_pubring, RNP_LOAD_SAVE_PUBLIC_KEYS)));
 
 ?>
 --EXPECT--
