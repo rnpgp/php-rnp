@@ -109,3 +109,5 @@ the extension throws an `Error` when the loaded library does not provide them.
 == Documentation
 
 Documentation for this extension is available in https://www.php.net/manual/en/book.rnp.php[PHP Manual].
+
+The https://www.rnpgp.org/docs/[RNP documentation hub] collects the C API reference, command-line manuals, task tutorials and guides for all bindings.
