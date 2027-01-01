@@ -97,8 +97,9 @@ jobs:
       if: runner.os == 'Windows'
 #     vcpkg is preinstalled on GitHub windows runners ($VCPKG_INSTALLATION_ROOT);
 #     botan and json-c are built from source, so this leg is slow
+      shell: pwsh
       run: |
-        "$VCPKG_INSTALLATION_ROOT/vcpkg" install --triplet x64-windows botan json-c
+        & "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install --triplet x64-windows botan json-c
 
     - name: Checkout rnp
       uses: actions/checkout@v4
@@ -112,6 +113,7 @@ jobs:
 #     apt's botan is Botan 3: requires the 'botan3' backend (rnp >= 0.17.1);
 #     Homebrew and vcpkg ship Botan 3 as well. On Windows, rnp is configured
 #     against the preinstalled vcpkg toolchain with the x64-windows triplet.
+      shell: bash
       run: |
         if [ "$RUNNER_OS" = "Windows" ]; then
           cmake -B rnp/build -DBUILD_TESTING=OFF -DENABLE_DOC=OFF -DBUILD_SHARED_LIBS=ON -DCRYPTO_BACKEND=botan3 -DCMAKE_TOOLCHAIN_FILE="$VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows rnp
@@ -123,7 +125,13 @@ jobs:
       run:  cmake --build rnp/build
 
     - name: Install rnp
-      run:  sudo cmake --install rnp/build
+      shell: bash
+      run: |
+        if [ "$RUNNER_OS" = "Windows" ]; then
+          cmake --install rnp/build
+        else
+          sudo cmake --install rnp/build
+        fi
 
     - name: php-rnp
       uses: actions/checkout@v4
@@ -144,16 +152,22 @@ jobs:
         extensions: json
 
     - name: Build
+      if: runner.os != 'Windows'
 #     NOTE for Windows: setup-php does not provide phpize on Windows, so the
-#     PECL-style build fails there; the leg stays experimental until the
-#     php-sdk-binary-tools + config.w32 build path is wired up (issue #27).
+#     PECL-style build is not available; this leg validates the librnp build
+#     until the php-sdk-binary-tools + config.w32 path is wired up.
       run: |
         phpize
         ./configure
         make
         sudo make install
 
+    - name: Windows extension build not available
+      if: runner.os == 'Windows'
+      run: echo "php-rnp extension build is not available on Windows; validated the librnp build only."
+
     - name: Run tests
+      if: runner.os != 'Windows'
       run: |
         echo "n" | make test
 
