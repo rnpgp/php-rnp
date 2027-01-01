@@ -99,7 +99,7 @@ jobs:
 #     botan and json-c are built from source, so this leg is slow
       shell: pwsh
       run: |
-        & "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install --triplet x64-windows botan json-c
+        & "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install --triplet x64-windows botan json-c zlib bzip2
 
     - name: Checkout rnp
       uses: actions/checkout@v4
