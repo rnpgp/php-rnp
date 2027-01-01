@@ -125,13 +125,8 @@ jobs:
       run:  cmake --build rnp/build
 
     - name: Install rnp
-      shell: bash
-      run: |
-        if [ "$RUNNER_OS" = "Windows" ]; then
-          cmake --install rnp/build
-        else
-          sudo cmake --install rnp/build
-        fi
+      if: runner.os != 'Windows'
+      run: sudo cmake --install rnp/build
 
     - name: php-rnp
       uses: actions/checkout@v4
